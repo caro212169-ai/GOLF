@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>⛳ Golf Score</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:#2ECC71;--green-dark:#1a9e52;--fairway:#27AE60;
+    --sky:#3498DB;--gold:#F39C12;--red:#e74c3c;
+    --bg:#0f2027;--card:#1a2f3a;--card2:#162530;
+    --text:#ecf0f1;--muted:#7f8c8d;
+    --p1:#FF6B6B;--p2:#4ECDC4;--p3:#FFE66D;--r:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  button{touch-action:manipulation;}
+  input{touch-action:manipulation;font-size:16px!important;}
+  body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;z-index:-1;
+    background:radial-gradient(ellipse at 20% 20%,#1a4a2e 0%,transparent 50%),
+    radial-gradient(ellipse at 80% 80%,#0d2b3e 0%,transparent 50%),
+    linear-gradient(135deg,#0f2027,#203a43,#2c5364);}
+
+  /* HEADER */
+  header{display:flex;align-items:center;justify-content:space-between;padding:13px 16px 11px;background:rgba(0,0,0,0.3);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,0.08);position:sticky;top:0;z-index:100;}
+  header h1{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--green);text-shadow:0 0 20px rgba(46,204,113,0.4);}
+  .mode-toggle{display:flex;gap:4px;background:rgba(0,0,0,0.4);padding:4px;border-radius:12px;}
+  .mode-btn{padding:5px 11px;border:none;border-radius:9px;font-family:'Nunito',sans-serif;font-weight:800;font-size:11px;cursor:pointer;background:transparent;color:var(--muted);}
+  .mode-btn.active{background:var(--green);color:#0f2027;}
+
+  /* SCREENS */
+  .screen{display:none;padding:14px 13px 100px;}
+  .screen.active{display:block;}
+  #setup-screen{display:flex;flex-direction:column;gap:14px;padding:16px 13px 100px;}
+
+  /* CARDS */
+  .card{background:var(--card);border-radius:var(--r);padding:14px;}
+  .sec-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;text-align:center;margin-bottom:14px;}
+
+  /* INPUTS */
+  .inp{width:100%;padding:11px 13px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.1);border-radius:12px;color:var(--text);font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;outline:none;}
+  .inp:focus{border-color:var(--green);}
+  .label{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;color:var(--muted);}
+
+  /* PLAYER SETUP */
+  .player-setup{background:var(--card);border-radius:var(--r);padding:14px;border:2px solid transparent;}
+  .player-setup.p1{border-color:var(--p1);} .player-setup.p2{border-color:var(--p2);} .player-setup.p3{border-color:var(--p3);}
+  .player-label{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;}
+  .p1 .player-label{color:var(--p1);} .p2 .player-label{color:var(--p2);} .p3 .player-label{color:var(--p3);}
+  .martin-toggle{display:flex;align-items:center;gap:10px;margin-top:10px;padding:9px 12px;background:rgba(243,156,18,0.1);border-radius:10px;border:1px solid rgba(243,156,18,0.3);cursor:pointer;}
+  .martin-toggle span{font-size:12px;font-weight:800;color:var(--gold);flex:1;}
+  .toggle-switch{width:40px;height:22px;background:rgba(255,255,255,0.1);border-radius:11px;position:relative;transition:background 0.2s;flex-shrink:0;}
+  .toggle-switch.on{background:var(--gold);}
+  .toggle-switch::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:white;border-radius:8px;transition:left 0.2s;}
+  .toggle-switch.on::after{left:21px;}
+
+  /* COURSE SELECT */
+  .course-select-area{background:var(--card);border-radius:var(--r);padding:14px;border:2px solid rgba(243,156,18,0.3);}
+  .course-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
+  .course-item{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.25);border-radius:12px;padding:11px 13px;cursor:pointer;border:2px solid transparent;transition:border-color 0.2s;}
+  .course-item.selected{border-color:var(--gold);}
+  .course-item-info{flex:1;}
+  .course-item-name{font-weight:900;font-size:15px;}
+  .course-item-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+  .course-item-actions{display:flex;gap:6px;}
+  .cbtn{width:30px;height:30px;border-radius:9px;border:none;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .cbtn-edit{background:rgba(52,152,219,0.2);}
+  .cbtn-del{background:rgba(231,76,60,0.2);}
+  .no-course{text-align:center;color:var(--muted);font-size:13px;font-weight:600;padding:16px 0;}
+  .add-course-btn{width:100%;padding:12px;background:rgba(243,156,18,0.15);border:2px solid var(--gold);border-radius:12px;color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;cursor:pointer;}
+
+  /* START BTN */
+  .start-btn{width:100%;padding:17px;background:linear-gradient(135deg,var(--green),var(--fairway));border:none;border-radius:var(--r);color:#0f2027;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;cursor:pointer;box-shadow:0 4px 20px rgba(46,204,113,0.4);}
+  .start-btn:disabled{opacity:0.4;}
+
+  /* RESUME BANNER */
+  .resume-banner{background:rgba(46,204,113,0.12);border:2px solid var(--green);border-radius:16px;padding:14px;text-align:center;}
+  .resume-banner h3{color:var(--green);font-size:14px;margin-bottom:10px;font-weight:800;}
+  .btn-row{display:flex;gap:8px;}
+  .btn-green{flex:1;padding:10px;background:var(--green);border:none;border-radius:10px;color:#0f2027;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit;}
+  .btn-red{flex:1;padding:10px;background:rgba(231,76,60,0.15);border:2px solid #e74c3c;border-radius:10px;color:#e74c3c;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit;}
+
+  /* GAME SCREEN */
+  #game-screen{display:none;padding:0 0 100px;}
+  .game-course-banner{display:flex;align-items:center;gap:8px;padding:8px 14px;background:rgba(243,156,18,0.1);border-bottom:1px solid rgba(243,156,18,0.2);}
+  .game-course-name{font-weight:800;font-size:13px;color:var(--gold);}
+  .hole-nav{display:flex;overflow-x:auto;gap:6px;padding:10px 14px;scrollbar-width:none;background:rgba(0,0,0,0.2);}
+  .hole-nav::-webkit-scrollbar{display:none;}
+  .hole-tab{flex-shrink:0;width:40px;height:40px;border-radius:11px;border:2px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.3);color:var(--muted);font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;}
+  .hole-tab.active{background:var(--green);color:#0f2027;border-color:var(--green);box-shadow:0 2px 12px rgba(46,204,113,0.5);}
+  .hole-tab.done{border-color:rgba(46,204,113,0.5);}
+  .hole-tab.locked::after{content:'🔒';position:absolute;bottom:-4px;right:-4px;font-size:9px;}
+
+  /* HOLE CARD */
+  .hole-card{margin:10px 13px;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.3);}
+  .hole-header{display:flex;align-items:center;justify-content:space-between;padding:11px 15px;background:linear-gradient(90deg,rgba(46,204,113,0.2),transparent);border-bottom:1px solid rgba(255,255,255,0.06);}
+  .hole-num{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--green);line-height:1;}
+  .hole-num span{font-size:12px;color:var(--muted);font-family:'Nunito',sans-serif;font-weight:600;}
+  .par-badge{display:flex;flex-direction:column;align-items:center;background:rgba(243,156,18,0.15);border:1px solid rgba(243,156,18,0.4);border-radius:10px;padding:5px 12px;}
+  .par-badge-label{font-size:9px;font-weight:800;color:var(--gold);letter-spacing:1px;}
+  .par-badge-val{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);line-height:1;}
+  .lock-btn{display:flex;align-items:center;gap:5px;padding:6px 12px;border-radius:11px;border:2px solid rgba(255,255,255,0.15);background:transparent;color:var(--text);font-family:'Nunito',sans-serif;font-weight:800;font-size:12px;cursor:pointer;}
+  .lock-btn.locked{background:rgba(231,76,60,0.2);border-color:#e74c3c;color:#e74c3c;}
+
+  /* PLAYER ROWS */
+  .players-area{padding:10px;display:flex;flex-direction:column;gap:8px;}
+  .player-row{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.25);border-radius:14px;padding:9px 11px;border:1.5px solid transparent;transition:opacity 0.3s;}
+  .player-row.p1{border-color:rgba(255,107,107,0.3);} .player-row.p2{border-color:rgba(78,205,196,0.3);} .player-row.p3{border-color:rgba(255,230,109,0.3);}
+  .player-row.locked-row{opacity:0.6;pointer-events:none;}
+  .player-avatar{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .p1 .player-avatar{background:rgba(255,107,107,0.25);} .p2 .player-avatar{background:rgba(78,205,196,0.25);} .p3 .player-avatar{background:rgba(255,230,109,0.25);}
+  .player-info{flex:1;min-width:0;}
+  .player-name-display{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .player-sub{display:flex;gap:8px;align-items:center;margin-top:2px;}
+  .player-total-small{font-size:11px;color:var(--muted);font-weight:600;}
+  .par-diff{font-size:11px;font-weight:900;padding:1px 6px;border-radius:6px;}
+  .par-diff.over{background:rgba(231,76,60,0.2);color:#e74c3c;}
+  .par-diff.under{background:rgba(46,204,113,0.2);color:var(--green);}
+  .par-diff.even{background:rgba(243,156,18,0.2);color:var(--gold);}
+  .score-controls{display:flex;align-items:center;gap:7px;}
+  .score-btn{width:42px;height:42px;border-radius:13px;border:none;font-size:22px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .score-btn.minus{background:rgba(231,76,60,0.25);color:#e74c3c;}
+  .score-btn.plus{background:rgba(46,204,113,0.25);color:var(--green);}
+  .score-btn:active{transform:scale(0.88);}
+  .score-value{font-family:'Bebas Neue',sans-serif;font-size:34px;min-width:36px;text-align:center;line-height:1;}
+  .p1 .score-value{color:var(--p1);} .p2 .score-value{color:var(--p2);} .p3 .score-value{color:var(--p3);}
+
+  /* MARTIN HISTORY IN HOLE */
+  .martin-history-bar{margin:0 10px 10px;background:rgba(243,156,18,0.08);border:1px solid rgba(243,156,18,0.2);border-radius:14px;padding:10px 12px;}
+  .mhb-title{font-size:10px;font-weight:800;color:var(--gold);letter-spacing:1px;margin-bottom:8px;}
+  .mhb-rows{display:flex;flex-direction:column;gap:5px;}
+  .mhb-row{display:flex;align-items:center;gap:8px;}
+  .mhb-year{font-size:11px;color:var(--muted);font-weight:700;width:36px;}
+  .mhb-date{font-size:11px;color:var(--muted);font-weight:600;flex:1;}
+  .mhb-score{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--gold);}
+  .mhb-diff{font-size:11px;font-weight:900;padding:1px 6px;border-radius:6px;}
+  .mhb-diff.over{background:rgba(231,76,60,0.2);color:#e74c3c;}
+  .mhb-diff.under{background:rgba(46,204,113,0.2);color:var(--green);}
+  .mhb-diff.even{background:rgba(243,156,18,0.2);color:var(--gold);}
+
+  .hole-arrows{display:flex;gap:10px;padding:10px 13px 0;}
+  .arrow-btn{flex:1;padding:13px 8px;border-radius:14px;border:2px solid rgba(255,255,255,0.1);background:rgba(0,0,0,0.2);color:var(--text);font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;}
+  .arrow-btn.next{background:linear-gradient(135deg,#1a9e52,#27AE60);border-color:var(--green);color:#0f2027;}
+
+  /* SUMMARY */
+  .sum-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--green);text-align:center;margin-bottom:14px;}
+  .sum-course{text-align:center;color:var(--gold);font-weight:800;font-size:14px;margin-top:-10px;margin-bottom:14px;}
+  .save-banner{background:rgba(52,152,219,0.12);border:2px solid var(--sky);border-radius:16px;padding:14px;margin-bottom:14px;}
+  .save-banner h3{color:var(--sky);font-size:13px;margin-bottom:10px;text-align:center;font-weight:800;}
+  .save-input{width:100%;padding:11px 13px;background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.15);border-radius:12px;color:var(--text);font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;outline:none;margin-bottom:10px;}
+  .save-input:focus{border-color:var(--sky);}
+  .btn-blue{width:100%;padding:12px;background:linear-gradient(135deg,var(--sky),#2980b9);border:none;border-radius:12px;color:white;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;cursor:pointer;}
+  .restart-btn{width:100%;padding:14px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.1);border-radius:var(--r);color:var(--text);font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:2px;cursor:pointer;margin-top:6px;}
+  .ranking-card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:14px;border:2px solid rgba(255,215,0,0.3);}
+  .ranking-title{font-family:'Bebas Neue',sans-serif;font-size:18px;color:#FFD700;letter-spacing:2px;margin-bottom:10px;text-align:center;}
+  .ranking-item{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.2);border-radius:12px;padding:9px 12px;margin-bottom:6px;}
+  .rank-medal{font-size:20px;width:28px;text-align:center;}
+  .rank-name{flex:1;font-weight:800;font-size:14px;}
+  .rank-score{font-family:'Bebas Neue',sans-serif;font-size:24px;}
+  .rank-diff{font-size:12px;font-weight:900;padding:2px 8px;border-radius:8px;margin-left:4px;}
+  .summary-card{background:var(--card);border-radius:18px;margin-bottom:14px;overflow:hidden;}
+  .summary-card.s-p1{border:1.5px solid rgba(255,107,107,0.4);} .summary-card.s-p2{border:1.5px solid rgba(78,205,196,0.4);} .summary-card.s-p3{border:1.5px solid rgba(255,230,109,0.4);}
+  .summary-player-header{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,0.06);}
+  .summary-avatar{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;}
+  .s-p1 .summary-avatar{background:rgba(255,107,107,0.2);} .s-p2 .summary-avatar{background:rgba(78,205,196,0.2);} .s-p3 .summary-avatar{background:rgba(255,230,109,0.2);}
+  .summary-pname{font-weight:900;font-size:17px;}
+  .s-p1 .summary-pname{color:var(--p1);} .s-p2 .summary-pname{color:var(--p2);} .s-p3 .summary-pname{color:var(--p3);}
+  .summary-badges{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+  .summary-total-badge{padding:4px 12px;border-radius:10px;font-family:'Bebas Neue',sans-serif;font-size:22px;}
+  .s-p1 .summary-total-badge{background:rgba(255,107,107,0.15);color:var(--p1);} .s-p2 .summary-total-badge{background:rgba(78,205,196,0.15);color:var(--p2);} .s-p3 .summary-total-badge{background:rgba(255,230,109,0.15);color:var(--p3);}
+  .summary-par-diff{font-size:12px;font-weight:900;padding:2px 8px;border-radius:8px;}
+  .summary-holes{display:flex;flex-wrap:wrap;gap:6px;padding:11px 13px;}
+  .summary-hole-chip{display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.3);border-radius:10px;padding:6px 8px;min-width:42px;}
+  .chip-hole{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:1px;}
+  .chip-score{font-family:'Bebas Neue',sans-serif;font-size:20px;line-height:1.1;}
+  .chip-diff{font-size:9px;font-weight:900;margin-top:1px;}
+  .s-p1 .chip-score{color:var(--p1);} .s-p2 .chip-score{color:var(--p2);} .s-p3 .chip-score{color:var(--p3);}
+
+  /* HISTORY */
+  .history-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--sky);text-align:center;margin-bottom:14px;}
+  .history-empty{text-align:center;color:var(--muted);padding:30px 20px;font-size:14px;font-weight:600;}
+  .history-card{background:var(--card);border-radius:18px;margin-bottom:11px;overflow:hidden;border:1px solid rgba(255,255,255,0.07);}
+  .history-card-header{display:flex;align-items:center;gap:10px;padding:12px 13px;cursor:pointer;}
+  .history-card-info{flex:1;min-width:0;}
+  .history-card-name{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .history-card-meta{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
+  .history-card-actions{display:flex;gap:5px;flex-shrink:0;}
+  .hbtn{width:32px;height:32px;border-radius:9px;border:none;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .hbtn-share{background:rgba(46,204,113,0.2);}
+  .hbtn-delete{background:rgba(231,76,60,0.2);}
+  .history-detail{padding:0 13px 13px;display:none;}
+  .history-detail.open{display:block;}
+  .hd-player{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,0.25);border-radius:12px;padding:9px 11px;margin-bottom:7px;}
+  .hd-avatar{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+  .hd-info{flex:1;min-width:0;}
+  .hd-name{font-weight:800;font-size:13px;}
+  .hd-total{font-family:'Bebas Neue',sans-serif;font-size:22px;flex-shrink:0;}
+  .hd-holes{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
+  .hd-chip{display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.3);border-radius:8px;padding:4px 6px;min-width:34px;}
+  .hd-chip-h{font-size:8px;color:var(--muted);font-weight:700;}
+  .hd-chip-s{font-family:'Bebas Neue',sans-serif;font-size:17px;line-height:1.1;}
+  .hd-chip-d{font-size:8px;font-weight:900;}
+
+  /* COURSES SCREEN */
+  .courses-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--gold);text-align:center;margin-bottom:14px;}
+  .course-full-item{background:var(--card);border-radius:18px;margin-bottom:11px;overflow:hidden;border:1px solid rgba(243,156,18,0.2);}
+  .course-full-header{display:flex;align-items:center;gap:10px;padding:12px 13px;cursor:pointer;}
+  .course-full-info{flex:1;}
+  .course-full-name{font-weight:900;font-size:15px;color:var(--gold);}
+  .course-full-meta{font-size:11px;color:var(--muted);margin-top:2px;font-weight:600;}
+  .course-detail{padding:0 13px 13px;display:none;}
+  .course-detail.open{display:block;}
+  .par-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+  .par-chip{display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.3);border-radius:10px;padding:6px 9px;min-width:46px;}
+  .par-chip-h{font-size:9px;color:var(--muted);font-weight:700;}
+  .par-chip-v{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);line-height:1.1;}
+
+  /* MARTIN SCREEN */
+  .martin-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--gold);text-align:center;margin-bottom:5px;}
+  .martin-subtitle{text-align:center;color:var(--muted);font-size:13px;font-weight:600;margin-bottom:16px;}
+  .martin-course-section{background:var(--card);border-radius:18px;margin-bottom:14px;overflow:hidden;border:1px solid rgba(243,156,18,0.2);}
+  .mcs-header{padding:12px 14px;background:rgba(243,156,18,0.1);border-bottom:1px solid rgba(243,156,18,0.15);}
+  .mcs-name{font-weight:900;font-size:16px;color:var(--gold);}
+  .mcs-par{font-size:11px;color:var(--muted);font-weight:600;margin-top:2px;}
+  .mcs-visits{padding:12px 13px;display:flex;flex-direction:column;gap:10px;}
+  .mcs-visit{background:rgba(0,0,0,0.25);border-radius:12px;padding:10px 12px;}
+  .mcs-visit-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+  .mcs-visit-date{font-size:12px;color:var(--muted);font-weight:800;}
+  .mcs-visit-total{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);}
+  .mcs-visit-diff{font-size:12px;font-weight:900;padding:2px 8px;border-radius:8px;margin-left:6px;}
+  .mcs-holes{display:flex;flex-wrap:wrap;gap:5px;}
+  .mcs-chip{display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,0.3);border-radius:8px;padding:5px 7px;min-width:38px;}
+  .mcs-chip-h{font-size:8px;color:var(--muted);font-weight:700;}
+  .mcs-chip-s{font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);line-height:1.1;}
+  .mcs-chip-d{font-size:8px;font-weight:900;}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:500;display:flex;align-items:flex-end;}
+  .modal-overlay.hidden{display:none;}
+  .modal{background:#1a2f3a;border-radius:24px 24px 0 0;padding:20px 15px 36px;width:100%;max-height:90vh;overflow-y:auto;}
+  .modal-title{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--sky);letter-spacing:2px;margin-bottom:14px;text-align:center;}
+  .modal-close{width:100%;padding:13px;background:rgba(255,255,255,0.06);border:2px solid rgba(255,255,255,0.1);border-radius:14px;color:var(--text);font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;margin-top:10px;}
+  .btn-gold{width:100%;padding:13px;background:linear-gradient(135deg,var(--gold),#e67e22);border:none;border-radius:14px;color:white;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;cursor:pointer;margin-bottom:8px;}
+  .btn-copy{width:100%;padding:13px;background:linear-gradient(135deg,var(--green),var(--fairway));border:none;border-radius:14px;color:#0f2027;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;cursor:pointer;margin-bottom:8px;}
+  .share-text{background:rgba(0,0,0,0.35);border-radius:12px;padding:12px;font-size:12px;color:var(--text);white-space:pre-wrap;font-family:monospace;margin-bottom:10px;max-height:200px;overflow-y:auto;line-height:1.6;}
+  .par-input-row{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,0.25);border-radius:12px;padding:9px 12px;margin-bottom:7px;}
+  .par-input-label{font-size:12px;font-weight:800;color:var(--muted);width:56px;}
+  .par-input-controls{display:flex;align-items:center;gap:8px;margin-left:auto;}
+  .par-mini-btn{width:36px;height:36px;border-radius:10px;border:none;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .par-mini-btn.minus{background:rgba(231,76,60,0.2);color:#e74c3c;}
+  .par-mini-btn.plus{background:rgba(46,204,113,0.2);color:var(--green);}
+  .par-mini-val{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--gold);min-width:30px;text-align:center;}
+
+  /* BOTTOM NAV */
+  .bottom-nav{position:fixed;bottom:0;left:0;right:0;display:none;gap:3px;padding:8px 12px 18px;background:rgba(15,32,39,0.97);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,0.06);z-index:200;}
+  .bottom-nav.visible{display:flex;}
+  .nav-btn{flex:1;padding:9px 2px;border-radius:12px;border:none;font-family:'Nunito',sans-serif;font-weight:800;font-size:10px;cursor:pointer;background:rgba(255,255,255,0.05);color:var(--muted);}
+  .nav-btn.active{background:rgba(46,204,113,0.18);color:var(--green);}
+  .nav-btn span{display:block;font-size:16px;margin-bottom:2px;}
+
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+  .pop-anim{animation:pop 0.25s ease;}
+  @keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  .fade-in{animation:fadeSlide 0.3s ease forwards;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⛳ GOLF SCORE</h1>
+  <div class="mode-toggle" id="mode-toggle">
+    <button class="mode-btn active" data-holes="9" onclick="setMode(9)">9 T.</button>
+    <button class="mode-btn" data-holes="18" onclick="setMode(18)">18 T.</button>
+  </div>
+</header>
+
+<!-- SETUP -->
+<div id="setup-screen">
+  <div id="resume-area"></div>
+
+  <!-- ACCES RAPIDE HISTORIQUE -->
+  <div style="display:flex;gap:8px">
+    <button onclick="showTabFromSetup('history')" style="flex:1;padding:12px;background:rgba(52,152,219,0.15);border:2px solid var(--sky);border-radius:14px;color:var(--sky);font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;cursor:pointer">📁 HISTORIQUE</button>
+    <button onclick="showTabFromSetup('courses')" style="flex:1;padding:12px;background:rgba(46,204,113,0.15);border:2px solid var(--green);border-radius:14px;color:var(--green);font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1px;cursor:pointer">🗺️ GOLFS</button>
+  </div>
+
+  <!-- COURSE SELECTION -->
+  <div class="course-select-area">
+    <div class="label" style="color:var(--gold)">🏌️ GOLF SÉLECTIONNÉ</div>
+    <div class="course-list" id="setup-course-list"></div>
+    <button class="add-course-btn" onclick="openCourseModal()">＋ AJOUTER UN GOLF</button>
+  </div>
+
+  <!-- PLAYERS -->
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--muted);text-align:center">⛳ JOUEURS</div>
+  <div class="player-setup p1">
+    <div class="player-label">🔴 Joueur 1</div>
+    <input class="player-name-input inp" id="name1" placeholder="Prénom..." maxlength="20" value="Martin">
+    <div class="martin-toggle" onclick="toggleMartin(0)">
+      <span>⭐ Suivi progression (Martin)</span>
+      <div class="toggle-switch" id="martin-toggle-0"></div>
+    </div>
+  </div>
+  <div class="player-setup p2">
+    <div class="player-label">🔵 Joueur 2</div>
+    <input class="player-name-input inp" id="name2" placeholder="Prénom..." maxlength="20" value="Bob">
+    <div class="martin-toggle" onclick="toggleMartin(1)">
+      <span>⭐ Suivi progression</span>
+      <div class="toggle-switch" id="martin-toggle-1"></div>
+    </div>
+  </div>
+  <div class="player-setup p3">
+    <div class="player-label">🟡 Joueur 3</div>
+    <input class="player-name-input inp" id="name3" placeholder="Prénom..." maxlength="20" value="Carol">
+    <div class="martin-toggle" onclick="toggleMartin(2)">
+      <span>⭐ Suivi progression</span>
+      <div class="toggle-switch" id="martin-toggle-2"></div>
+    </div>
+  </div>
+
+  <button class="start-btn" id="start-btn" onclick="startGame()">🚀 COMMENCER</button>
+</div>
+
+<!-- GAME -->
+<div id="game-screen">
+  <div class="game-course-banner" id="game-course-banner">
+    <span style="font-size:18px">🏌️</span>
+    <span class="game-course-name" id="game-course-name">Aucun golf sélectionné</span>
+  </div>
+  <div class="hole-nav" id="hole-nav"></div>
+  <div id="hole-content"></div>
+  <div class="hole-arrows">
+    <button class="arrow-btn" id="prev-btn" onclick="prevHole()">◀ Précédent</button>
+    <button class="arrow-btn next" id="next-btn" onclick="nextHole()">Suivant ▶</button>
+  </div>
+</div>
+
+<!-- SUMMARY -->
+<div class="screen" id="summary-screen"></div>
+
+<!-- HISTORY (fusionné avec suivi) -->
+<div class="screen" id="history-screen"></div>
+
+<!-- COURSES -->
+<div class="screen" id="courses-screen"></div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottom-nav">
+  <button class="nav-btn active" id="nav-game" onclick="showTab('game')"><span>⛳</span>Parcours</button>
+  <button class="nav-btn" id="nav-summary" onclick="showTab('summary')"><span>📊</span>Récap</button>
+  <button class="nav-btn" id="nav-history" onclick="showTab('history')"><span>📁</span>Historique</button>
+  <button class="nav-btn" id="nav-courses" onclick="showTab('courses')"><span>🗺️</span>Golfs</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeModalOvl(event)">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<script>
+  // ============ STATE ============
+  let totalHoles=9, currentHole=0;
+  let players=[{name:'',color:'p1'},{name:'',color:'p2'},{name:'',color:'p3'}];
+  let martinFlags=[true,false,false]; // which player is "Martin" (tracked)
+  let scores=[], locked=[];
+  let selectedCourseId=null;
+
+  const AVT=['🏌️','🏌️‍♀️','🏆'];
+  const CHEX=['#FF6B6B','#4ECDC4','#FFE66D'];
+  const ABGS=['rgba(255,107,107,0.22)','rgba(78,205,196,0.22)','rgba(255,230,109,0.22)'];
+
+  // ============ STORAGE ============
+  function saveCur(){localStorage.setItem('gf_cur',JSON.stringify({totalHoles,currentHole,players,scores,locked,martinFlags,selectedCourseId}));}
+  function loadCur(){try{const d=JSON.parse(localStorage.getItem('gf_cur'));if(!d)return false;totalHoles=d.totalHoles;currentHole=d.currentHole;players=d.players;scores=d.scores;locked=d.locked;martinFlags=d.martinFlags||[true,false,false];selectedCourseId=d.selectedCourseId||null;return true;}catch(e){return false;}}
+  function clearCur(){localStorage.removeItem('gf_cur');}
+
+  function getHistory(){try{return JSON.parse(localStorage.getItem('gf_hist'))||[];}catch(e){return[];}}
+  function addHistory(name){
+    const h=getHistory();
+    h.unshift({id:Date.now(),name,date:new Date().toLocaleDateString('fr-FR'),year:new Date().getFullYear(),totalHoles,players:players.map(p=>({...p})),scores:scores.map(r=>[...r]),martinFlags:[...martinFlags],courseId:selectedCourseId});
+    localStorage.setItem('gf_hist',JSON.stringify(h));
+  }
+  function delHistory(id){localStorage.setItem('gf_hist',JSON.stringify(getHistory().filter(e=>e.id!==id)));}
+
+  function getCourses(){try{return JSON.parse(localStorage.getItem('gf_courses'))||[];}catch(e){return[];}}
+  function saveCourses(c){localStorage.setItem('gf_courses',JSON.stringify(c));}
+  function getCourse(id){return getCourses().find(c=>c.id===id);}
+
+  // ============ INIT ============
+  window.addEventListener('load',function(){
+    // Init martin toggles
+    martinFlags.forEach((v,i)=>{
+      const t=document.getElementById(`martin-toggle-${i}`);
+      if(t)t.classList.toggle('on',v);
+    });
+    renderSetupCourseList();
+    if(loadCur()){
+      document.getElementById('name1').value=players[0].name;
+      document.getElementById('name2').value=players[1].name;
+      document.getElementById('name3').value=players[2].name;
+      martinFlags.forEach((v,i)=>{const t=document.getElementById(`martin-toggle-${i}`);if(t)t.classList.toggle('on',v);});
+      document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',+b.dataset.holes===totalHoles));
+      renderSetupCourseList();
+      document.getElementById('resume-area').innerHTML=`<div class="resume-banner">
+        <h3>⛳ Partie en cours — ${players.map(p=>p.name).join(', ')}</h3>
+        <div class="btn-row">
+          <button class="btn-green" onclick="resumeGame()">▶ Reprendre</button>
+          <button class="btn-red" onclick="dismissResume()">✕ Effacer</button>
+        </div></div>`;
+    }
+  });
+
+  function toggleMartin(i){
+    martinFlags[i]=!martinFlags[i];
+    const t=document.getElementById(`martin-toggle-${i}`);
+    if(t)t.classList.toggle('on',martinFlags[i]);
+  }
+
+  function setMode(n){totalHoles=n;document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',+b.dataset.holes===n));}
+
+  // ============ COURSE SETUP LIST ============
+  function renderSetupCourseList(){
+    const courses=getCourses();
+    const list=document.getElementById('setup-course-list');
+    if(!list)return;
+    if(courses.length===0){list.innerHTML='<div class="no-course">Aucun golf enregistré</div>';return;}
+    list.innerHTML=courses.map(c=>{
+      const totalPar=c.pars.reduce((s,p)=>s+p,0);
+      const sel=selectedCourseId===c.id;
+      return `<div class="course-item ${sel?'selected':''}" onclick="selectCourse(${c.id})">
+        <div style="font-size:20px">⛳</div>
+        <div class="course-item-info">
+          <div class="course-item-name" style="color:${sel?'var(--gold)':'var(--text)'}">${c.name}</div>
+          <div class="course-item-meta">${c.holes} trous · Par total : ${totalPar}</div>
+        </div>
+        <div class="course-item-actions" onclick="event.stopPropagation()">
+          <button class="cbtn cbtn-edit" onclick="openCourseModal(${c.id})">✏️</button>
+          <button class="cbtn cbtn-del" onclick="deleteCourse(${c.id})">🗑️</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function selectCourse(id){
+    selectedCourseId=selectedCourseId===id?null:id;
+    const c=getCourse(id);
+    if(c){totalHoles=c.holes;document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',+b.dataset.holes===totalHoles));}
+    renderSetupCourseList();
+  }
+
+  function deleteCourse(id){
+    if(confirm('Supprimer ce golf ?')){
+      const courses=getCourses().filter(c=>c.id!==id);
+      saveCourses(courses);
+      if(selectedCourseId===id)selectedCourseId=null;
+      renderSetupCourseList();
+    }
+  }
+
+  // ============ COURSE MODAL ============
+  let editingCourse=null;
+  let tmpPars=[];
+
+  function openCourseModal(id){
+    editingCourse=null;
+    const holes=totalHoles;
+    tmpPars=Array(holes).fill(4);
+    if(id){
+      const c=getCourse(id);
+      if(c){editingCourse=c;tmpPars=[...c.pars];if(tmpPars.length<holes)while(tmpPars.length<holes)tmpPars.push(4);}
+    }
+    renderCourseModal(holes);
+    document.getElementById('modal-overlay').classList.remove('hidden');
+  }
+
+  function renderCourseModal(holes){
+    const mc=document.getElementById('modal-content');
+    const isEdit=!!editingCourse;
+    mc.innerHTML=`<div class="modal-title">${isEdit?'✏️ MODIFIER':'➕ NOUVEAU'} GOLF</div>
+      <div class="label">NOM DU GOLF</div>
+      <input class="inp" id="course-name-inp" placeholder="Ex: Golf de Dinard..." style="margin-bottom:14px" value="${isEdit?editingCourse.name:''}">
+      <div class="label">NOMBRE DE TROUS</div>
+      <div class="mode-toggle" style="margin-bottom:14px;display:inline-flex">
+        <button class="mode-btn ${holes===9?'active':''}" onclick="changeCourseHoles(9)">9 TROUS</button>
+        <button class="mode-btn ${holes===18?'active':''}" onclick="changeCourseHoles(18)">18 TROUS</button>
+      </div>
+      <div class="label">PAR PAR TROU</div>
+      <div id="par-inputs">
+        ${Array.from({length:holes},(_,i)=>`
+          <div class="par-input-row">
+            <span class="par-input-label">TROU ${i+1}</span>
+            <div class="par-input-controls">
+              <button class="par-mini-btn minus" onclick="adjustPar(${i},-1)">−</button>
+              <div class="par-mini-val" id="par-val-${i}">${tmpPars[i]||4}</div>
+              <button class="par-mini-btn plus" onclick="adjustPar(${i},1)">+</button>
+            </div>
+          </div>`).join('')}
+      </div>
+      <button class="btn-gold" style="margin-top:14px" onclick="saveCourse()">${isEdit?'✅ ENREGISTRER':'➕ AJOUTER CE GOLF'}</button>
+      <button class="modal-close" onclick="closeModal()">✕ Annuler</button>`;
+  }
+
+  function changeCourseHoles(n){
+    while(tmpPars.length<n)tmpPars.push(4);
+    renderCourseModal(n);
+  }
+
+  function adjustPar(i,d){
+    tmpPars[i]=Math.max(3,Math.min(6,(tmpPars[i]||4)+d));
+    const el=document.getElementById(`par-val-${i}`);
+    if(el)el.textContent=tmpPars[i];
+  }
+
+  function saveCourse(){
+    const name=document.getElementById('course-name-inp').value.trim();
+    if(!name){alert('Veuillez saisir le nom du golf !');return;}
+    const holes=tmpPars.length;
+    const courses=getCourses();
+    if(editingCourse){
+      const idx=courses.findIndex(c=>c.id===editingCourse.id);
+      if(idx>=0)courses[idx]={...courses[idx],name,holes,pars:[...tmpPars]};
+    } else {
+      courses.push({id:Date.now(),name,holes,pars:[...tmpPars]});
+    }
+    saveCourses(courses);
+    closeModal();
+    renderSetupCourseList();
+    if(document.getElementById('courses-screen').classList.contains('active'))renderCourses();
+  }
+
+  // ============ GAME ============
+  function resumeGame(){
+    document.getElementById('setup-screen').style.display='none';
+    document.getElementById('game-screen').style.display='block';
+    document.getElementById('bottom-nav').classList.add('visible');
+    document.getElementById('mode-toggle').style.display='none';
+    updateGameCourseBanner();
+    renderHoleNav();renderHole(currentHole);
+  }
+  function dismissResume(){clearCur();document.getElementById('resume-area').innerHTML='';}
+
+  function goHome(){
+    ['summary','history','courses'].forEach(t=>{
+      const el=document.getElementById(`${t}-screen`);
+      if(el)el.classList.remove('active');
+    });
+    document.getElementById('game-screen').style.display='none';
+    document.getElementById('bottom-nav').classList.remove('visible');
+    document.getElementById('setup-screen').style.display='flex';
+    document.getElementById('mode-toggle').style.display='flex';
+    const ng=document.getElementById('nav-game');
+    ng.innerHTML='<span>⛳</span>Parcours';
+    ng.onclick=function(){showTab('game');};
+    ng.classList.add('active');
+    renderSetupCourseList();
+  }
+
+  function showTabFromSetup(tab){
+    document.getElementById('setup-screen').style.display='none';
+    document.getElementById('bottom-nav').classList.add('visible');
+    document.getElementById('mode-toggle').style.display='none';
+    showTab(tab);
+    const ng=document.getElementById('nav-game');
+    ng.innerHTML='<span>🏠</span>Accueil';
+    ng.onclick=goHome;
+    ng.classList.remove('active');
+  }
+
+  function startGame(){
+    players[0].name=document.getElementById('name1').value||'Joueur 1';
+    players[1].name=document.getElementById('name2').value||'Joueur 2';
+    players[2].name=document.getElementById('name3').value||'Joueur 3';
+    scores=Array.from({length:totalHoles},()=>[0,0,0]);
+    locked=Array(totalHoles).fill(false);
+    currentHole=0;
+    document.getElementById('setup-screen').style.display='none';
+    document.getElementById('game-screen').style.display='block';
+    document.getElementById('bottom-nav').classList.add('visible');
+    document.getElementById('mode-toggle').style.display='none';
+    updateGameCourseBanner();
+    saveCur();renderHoleNav();renderHole(0);
+  }
+
+  function updateGameCourseBanner(){
+    const banner=document.getElementById('game-course-name');
+    if(!banner)return;
+    const c=selectedCourseId?getCourse(selectedCourseId):null;
+    banner.textContent=c?c.name:'Aucun golf sélectionné';
+  }
+
+  function getPar(holeIdx){
+    if(!selectedCourseId)return null;
+    const c=getCourse(selectedCourseId);
+    return c&&c.pars[holeIdx]?c.pars[holeIdx]:null;
+  }
+  function getTotalPar(){
+    if(!selectedCourseId)return null;
+    const c=getCourse(selectedCourseId);
+    if(!c)return null;
+    return c.pars.slice(0,totalHoles).reduce((s,p)=>s+p,0);
+  }
+  function diffLabel(score,par){
+    if(!par||score===0)return null;
+    const d=score-par;
+    if(d===0)return {txt:'PAR',cls:'even'};
+    if(d>0)return {txt:`+${d}`,cls:'over'};
+    return {txt:`${d}`,cls:'under'};
+  }
+  function getTotal(pi){return scores.reduce((s,h)=>s+(h[pi]||0),0);}
+  function getTotalDiff(pi){
+    const tp=getTotalPar();if(!tp)return null;
+    return diffLabel(getTotal(pi),tp);
+  }
+
+  function getMartinHistory(holeIdx){
+    const history=getHistory();
+    const results=[];
+    history.forEach(e=>{
+      if(e.courseId!==selectedCourseId)return;
+      const mIdx=e.martinFlags?e.martinFlags.findIndex(v=>v):-1;
+      if(mIdx<0)return;
+      const s=e.scores[holeIdx]?.[mIdx];
+      if(s===undefined)return;
+      const c=getCourse(e.courseId);
+      const par=c?c.pars[holeIdx]:null;
+      results.push({year:e.year||'?',date:e.date,score:s,par,name:e.players[mIdx]?.name||'Martin'});
+    });
+    return results;
+  }
+
+  function renderHoleNav(){
+    const nav=document.getElementById('hole-nav');nav.innerHTML='';
+    for(let i=0;i<totalHoles;i++){
+      const t=document.createElement('button');
+      t.className='hole-tab'+(i===currentHole?' active':'')+(scores[i]?.some(s=>s>0)?' done':'')+(locked[i]?' locked':'');
+      t.textContent=i+1;t.onclick=()=>renderHole(i);nav.appendChild(t);
+    }
+    const tabs=nav.querySelectorAll('.hole-tab');
+    if(tabs[currentHole])tabs[currentHole].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+  }
+
+  function renderHole(idx){
+    currentHole=idx;const isL=locked[idx];
+    const par=getPar(idx);
+    const martinHist=getMartinHistory(idx);
+    const hasMartinTracked=martinFlags.some(v=>v);
+
+    let martinHistHTML='';
+    if(hasMartinTracked&&martinHist.length>0&&selectedCourseId){
+      martinHistHTML=`<div class="martin-history-bar">
+        <div class="mhb-title">⭐ HISTORIQUE SUR CE TROU</div>
+        <div class="mhb-rows">
+          ${martinHist.map(m=>{
+            const d=m.par?diffLabel(m.score,m.par):null;
+            return `<div class="mhb-row">
+              <div class="mhb-year">${m.year}</div>
+              <div class="mhb-date">${m.date} · ${m.name}</div>
+              <div class="mhb-score">${m.score}</div>
+              ${d?`<div class="mhb-diff ${d.cls}">${d.txt}</div>`:''}
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }
+
+    document.getElementById('hole-content').innerHTML=`
+      <div class="hole-card fade-in">
+        <div class="hole-header">
+          <div class="hole-num"><span>TROU </span>${idx+1}</div>
+          ${par?`<div class="par-badge"><div class="par-badge-label">PAR</div><div class="par-badge-val">${par}</div></div>`:''}
+          <button class="lock-btn ${isL?'locked':''}" onclick="toggleLock(${idx})">${isL?'🔒':'🔓'} ${isL?'Verrouillé':'Verrouiller'}</button>
+        </div>
+        <div class="players-area">
+          ${players.map((p,pi)=>{
+            const d=par&&scores[idx][pi]>0?diffLabel(scores[idx][pi],par):null;
+            const tot=getTotal(pi);const tp=getTotalPar();
+            const totD=tp&&tot>0?diffLabel(tot,tp):null;
+            return `<div class="player-row ${p.color} ${isL?'locked-row':''}">
+              <div class="player-avatar">${AVT[pi]}</div>
+              <div class="player-info">
+                <div class="player-name-display">${p.name}${martinFlags[pi]?' ⭐':''}</div>
+                <div class="player-sub">
+                  <span class="player-total-small">Total: ${tot}</span>
+                  ${totD?`<span class="par-diff ${totD.cls}">${totD.txt}</span>`:''}
+                </div>
+              </div>
+              <div class="score-controls">
+                <button class="score-btn minus" onclick="addScore(${idx},${pi},-1)">−</button>
+                <div style="display:flex;flex-direction:column;align-items:center">
+                  <div class="score-value ${p.color}" id="sv-${pi}">${scores[idx][pi]}</div>
+                  ${d?`<div class="par-diff ${d.cls}" id="pd-${pi}">${d.txt}</div>`:`<div id="pd-${pi}" style="height:16px"></div>`}
+                </div>
+                <button class="score-btn plus" onclick="addScore(${idx},${pi},1)">+</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+        ${martinHistHTML}
+      </div>`;
+
+    renderHoleNav();
+    const pb=document.getElementById('prev-btn');pb.disabled=idx===0;pb.style.opacity=idx===0?'0.3':'1';
+    const nb=document.getElementById('next-btn');
+    if(idx===totalHoles-1){nb.textContent='📊 Voir le récap';nb.onclick=()=>showTab('summary');}
+    else{nb.textContent='Suivant ▶';nb.onclick=nextHole;}
+  }
+
+  function addScore(hi,pi,d){
+    if(locked[hi])return;
+    scores[hi][pi]=Math.max(0,scores[hi][pi]+d);
+    const sv=document.getElementById(`sv-${pi}`);
+    sv.textContent=scores[hi][pi];sv.classList.remove('pop-anim');void sv.offsetWidth;sv.classList.add('pop-anim');
+    // update par diff display
+    const par=getPar(hi);
+    const pd=document.getElementById(`pd-${pi}`);
+    if(pd){
+      const dd=par&&scores[hi][pi]>0?diffLabel(scores[hi][pi],par):null;
+      pd.className=dd?`par-diff ${dd.cls}`:'';
+      pd.textContent=dd?dd.txt:'';
+      pd.style.height=dd?'':'16px';
+    }
+    // update total in player sub
+    renderHoleNav();saveCur();
+    // re-render to update totals
+    const isL=locked[hi];
+    document.querySelectorAll('.player-sub').forEach((el,idx)=>{
+      if(idx===pi){
+        const tot=getTotal(pi);const tp=getTotalPar();
+        const totD=tp&&tot>0?diffLabel(tot,tp):null;
+        el.innerHTML=`<span class="player-total-small">Total: ${tot}</span>${totD?`<span class="par-diff ${totD.cls}">${totD.txt}</span>`:''}`;
+      }
+    });
+  }
+
+  function toggleLock(i){locked[i]=!locked[i];saveCur();renderHole(i);}
+  function prevHole(){if(currentHole>0)renderHole(currentHole-1);}
+  function nextHole(){if(currentHole<totalHoles-1)renderHole(currentHole+1);}
+
+  // ============ TABS ============
+  function showTab(tab){
+    ['game','summary','history','courses'].forEach(t=>{
+      document.getElementById(`nav-${t}`)?.classList.toggle('active',t===tab);
+    });
+    document.getElementById('game-screen').style.display=tab==='game'?'block':'none';
+    ['summary','history','courses'].forEach(t=>{
+      document.getElementById(`${t}-screen`).classList.toggle('active',t===tab);
+    });
+    if(tab==='summary')renderSummary();
+    if(tab==='history')renderHistory();
+    if(tab==='courses')renderCourses();
+  }
+
+  // ============ SUMMARY ============
+  function renderSummary(){
+    const cc=['s-p1','s-p2','s-p3'],medals=['🥇','🥈','🥉'];
+    const course=selectedCourseId?getCourse(selectedCourseId):null;
+    const tp=getTotalPar();
+    const ranking=players.map((p,i)=>({name:p.name,total:getTotal(i),i,martin:martinFlags[i]})).sort((a,b)=>a.total-b.total);
+    let html=`<div class="sum-title">📊 RÉCAPITULATIF</div>`;
+    if(course)html+=`<div class="sum-course">🏌️ ${course.name} · Par ${tp||'?'}</div>`;
+    html+=`<div class="save-banner"><h3>💾 Sauvegarder cette partie</h3>
+      <input class="save-input" id="save-name-input" placeholder="Ex: Dinard - Dimanche 15 juin..." maxlength="60">
+      <button class="btn-blue" id="save-btn" onclick="saveCurrentGame()">💾 SAUVEGARDER</button>
+    </div>`;
+    html+=`<div class="ranking-card"><div class="ranking-title">🏆 CLASSEMENT</div>`;
+    ranking.forEach((r,ri)=>{
+      const d=tp&&r.total>0?diffLabel(r.total,tp):null;
+      html+=`<div class="ranking-item">
+        <div class="rank-medal">${medals[ri]||''}</div>
+        <div class="rank-name" style="color:${CHEX[r.i]}">${r.name}${r.martin?' ⭐':''}</div>
+        <div class="rank-score" style="color:${ri===0?'#FFD700':ri===1?'#C0C0C0':'#CD7F32'}">${r.total}</div>
+        ${d?`<div class="rank-diff ${d.cls}">${d.txt}</div>`:''}
+      </div>`;
+    });
+    html+=`</div>`;
+    players.forEach((p,pi)=>{
+      const tot=getTotal(pi);const td=tp&&tot>0?diffLabel(tot,tp):null;
+      html+=`<div class="summary-card ${cc[pi]}">
+        <div class="summary-player-header">
+          <div class="summary-avatar">${AVT[pi]}</div>
+          <div class="summary-pname">${p.name}${martinFlags[pi]?' ⭐':''}</div>
+          <div class="summary-badges">
+            <div class="summary-total-badge">${tot} coups</div>
+            ${td?`<div class="summary-par-diff ${td.cls}">${td.txt} du par</div>`:''}
+          </div>
+        </div>
+        <div class="summary-holes">
+          ${scores.map((h,hi)=>{
+            const par=getPar(hi);const d=par&&h[pi]>0?diffLabel(h[pi],par):null;
+            return `<div class="summary-hole-chip ${cc[pi]}">
+              <div class="chip-hole">T.${hi+1}</div>
+              <div class="chip-score">${h[pi]}</div>
+              ${d?`<div class="chip-diff" style="color:${d.cls==='over'?'#e74c3c':d.cls==='under'?'var(--green)':'var(--gold)'}">${d.txt}</div>`:'<div class="chip-diff"></div>'}
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    });
+    html+=`<button class="restart-btn" onclick="restartGame()">🔄 NOUVELLE PARTIE</button>`;
+    document.getElementById('summary-screen').innerHTML=html;
+  }
+
+  function saveCurrentGame(){
+    const inp=document.getElementById('save-name-input');
+    const name=inp.value.trim()||`Partie du ${new Date().toLocaleDateString('fr-FR')}`;
+    addHistory(name);clearCur();
+    const btn=document.getElementById('save-btn');
+    btn.textContent='✅ SAUVEGARDÉE !';btn.style.background='#1a9e52';
+    inp.value='';inp.disabled=true;btn.disabled=true;
+  }
+
+  function restartGame(){
+    clearCur();
+    goHome();
+  }
+
+  // ============ HISTORY (fusionné avec suivi progression) ============
+  function renderHistory(){
+    const history=getHistory();
+    let html=`<div class="history-title">📁 HISTORIQUE & SUIVI</div>`;
+
+    // ---- SECTION 1 : SUIVI PROGRESSION PAR GOLF ----
+    const byCoursePLayer={};
+    history.forEach(e=>{
+      if(!e.martinFlags)return;
+      e.martinFlags.forEach((v,pi)=>{
+        if(!v)return;
+        const cid=e.courseId||'none';
+        const key=`${cid}__${pi}__${e.players[pi]?.name||'?'}`;
+        if(!byCoursePLayer[key])byCoursePLayer[key]={cid,pi,name:e.players[pi]?.name||'?',visits:[]};
+        byCoursePLayer[key].visits.push(e);
+      });
+    });
+
+    if(Object.keys(byCoursePLayer).length){
+      html+=`<div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--gold);margin-bottom:12px">⭐ SUIVI PROGRESSION</div>`;
+      Object.keys(byCoursePLayer).forEach(key=>{
+        const {cid,pi,name,visits}=byCoursePLayer[key];
+        const c=cid!=='none'?getCourse(+cid):null;
+        const tp=c?c.pars.reduce((s,p)=>s+p,0):null;
+        const holes=c?c.holes:(visits[0]?.totalHoles||9);
+        const color=CHEX[pi];
+        const visitTotals=visits.map(e=>e.scores.reduce((s,h)=>s+(h[pi]||0),0));
+        html+=`<div class="martin-course-section" style="margin-bottom:16px">
+          <div class="mcs-header" style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div class="mcs-name">⛳ ${c?c.name:'Golf non spécifié'}</div>
+              <div class="mcs-par" style="color:${color}">${name} ${tp?`· Par total : ${tp}`:''}</div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);font-weight:700">${visits.length} visite${visits.length>1?'s':''}</div>
+          </div>
+          <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+          <table style="width:100%;border-collapse:collapse;min-width:${80+visits.length*80}px">
+            <thead><tr>
+              <th style="padding:8px 10px;font-size:10px;color:var(--muted);font-weight:800;text-align:left;background:rgba(0,0,0,0.2);border-bottom:1px solid rgba(255,255,255,0.06);position:sticky;left:0;z-index:2">TROU</th>
+              ${c?`<th style="padding:8px 6px;font-size:10px;color:var(--gold);font-weight:800;text-align:center;background:rgba(0,0,0,0.2);border-bottom:1px solid rgba(255,255,255,0.06)">PAR</th>`:''}
+              ${visits.map(e=>`<th style="padding:6px 4px;font-size:9px;color:${color};font-weight:800;text-align:center;background:rgba(0,0,0,0.2);border-bottom:1px solid rgba(255,255,255,0.06);min-width:72px">
+                <div>${e.date}</div><div style="color:var(--muted);font-weight:600">${e.name.substring(0,12)}</div>
+              </th>`).join('')}
+            </tr></thead>
+            <tbody>
+              ${Array.from({length:holes},(_,hi)=>{
+                const par=c?c.pars[hi]:null;
+                const holeScores=visits.map(e=>e.scores[hi]?.[pi]||0).filter(s=>s>0);
+                const best=holeScores.length?Math.min(...holeScores):null;
+                return `<tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                  <td style="padding:8px 10px;font-size:12px;font-weight:800;color:var(--muted);background:rgba(0,0,0,0.15);position:sticky;left:0;z-index:1">T.${hi+1}</td>
+                  ${par?`<td style="padding:8px 6px;font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);text-align:center;background:rgba(243,156,18,0.06)">${par}</td>`:''}
+                  ${visits.map(e=>{
+                    const s=e.scores[hi]?.[pi]||0;
+                    const d=par&&s>0?diffLabel(s,par):null;
+                    const isBest=best&&s===best;
+                    return `<td style="padding:6px 4px;text-align:center;background:${isBest?'rgba(46,204,113,0.08)':'transparent'}">
+                      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:${isBest?'var(--green)':color};line-height:1">${s||'—'}</div>
+                      ${d?`<div style="font-size:10px;font-weight:900;color:${d.cls==='over'?'#e74c3c':d.cls==='under'?'var(--green)':'var(--gold)'}">${d.txt}</div>`:''}
+                    </td>`;
+                  }).join('')}
+                </tr>`;
+              }).join('')}
+            </tbody>
+            <tfoot><tr style="border-top:2px solid rgba(255,255,255,0.1)">
+              <td style="padding:9px 10px;font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--muted);background:rgba(0,0,0,0.2);position:sticky;left:0">TOTAL</td>
+              ${tp?`<td style="padding:9px 6px;font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);text-align:center;background:rgba(243,156,18,0.06)">${tp}</td>`:''}
+              ${visitTotals.map(tot=>{
+                const td=tp&&tot>0?diffLabel(tot,tp):null;
+                const bestTotal=Math.min(...visitTotals.filter(t=>t>0));
+                const isBest=tot===bestTotal&&tot>0;
+                return `<td style="padding:9px 4px;text-align:center;background:${isBest?'rgba(46,204,113,0.08)':'transparent'}">
+                  <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:${isBest?'var(--green)':color}">${tot||'—'}</div>
+                  ${td?`<div style="font-size:10px;font-weight:900;color:${td.cls==='over'?'#e74c3c':td.cls==='under'?'var(--green)':'var(--gold)'}">${td.txt}</div>`:''}
+                </td>`;
+              }).join('')}
+            </tr></tfoot>
+          </table></div>
+        </div>`;
+      });
+    }
+
+    // ---- SECTION 2 : PARTIES PAR GOLF (ordre alphabétique) ----
+    html+=`<div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--sky);margin-bottom:12px;margin-top:8px">📋 PARTIES PAR GOLF</div>`;
+    if(!history.length){
+      html+=`<div class="history-empty">Aucune partie sauvegardée.<br><br>Jouez et sauvegardez depuis le Récap ⛳</div>`;
+    } else {
+      if(history.length>=2)html+=`<button onclick="openCompareModal()" style="width:100%;padding:12px;background:rgba(52,152,219,0.18);border:2px solid var(--sky);border-radius:14px;color:var(--sky);font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;cursor:pointer;margin-bottom:14px">⚖️ COMPARER DES PARTIES</button>`;
+
+      // Grouper par golf
+      const byGolf={};
+      history.forEach(e=>{
+        const c=e.courseId?getCourse(e.courseId):null;
+        const golfName=c?c.name:'Sans golf';
+        const cid=e.courseId||'none';
+        if(!byGolf[cid])byGolf[cid]={name:golfName,entries:[]};
+        byGolf[cid].entries.push(e);
+      });
+
+      // Trier par ordre alphabétique du nom du golf
+      const sortedGolfs=Object.keys(byGolf).sort((a,b)=>byGolf[a].name.localeCompare(byGolf[b].name,'fr'));
+
+      sortedGolfs.forEach(cid=>{
+        const {name:golfName,entries}=byGolf[cid];
+        const c=cid!=='none'?getCourse(+cid):null;
+        // Trier les parties par date (plus récente en premier)
+        entries.sort((a,b)=>b.id-a.id);
+
+        html+=`<div style="margin-bottom:20px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:10px 13px;background:rgba(243,156,18,0.1);border-radius:14px;border-left:3px solid var(--gold)">
+            <span style="font-size:18px">⛳</span>
+            <span style="font-family:'Bebas Neue',sans-serif;font-size:17px;color:var(--gold);letter-spacing:1px">${golfName}</span>
+            <span style="font-size:11px;color:var(--muted);font-weight:700;margin-left:auto">${entries.length} partie${entries.length>1?'s':''}</span>
+            <button class="hbtn hbtn-share" onclick="openShareGolfModal('${cid}')" style="margin-left:6px" title="Partager l'historique de ce golf">📤</button>
+          </div>`;
+
+        entries.forEach((e,idx)=>{
+          const tots=e.players.map((_,pi)=>e.scores.reduce((s,h)=>s+(h[pi]||0),0));
+          const win=tots.indexOf(Math.min(...tots));
+          const tp=c?c.pars.slice(0,e.totalHoles).reduce((s,v)=>s+v,0):null;
+          html+=`<div class="history-card fade-in" style="margin-left:10px;animation-delay:${idx*0.04}s">
+            <div class="history-card-header" onclick="toggleHD('h${e.id}')">
+              <div style="font-size:18px">🏌️</div>
+              <div class="history-card-info">
+                <div class="history-card-name">${e.name}</div>
+                <div class="history-card-meta">${e.date} · ${e.totalHoles} trous · 🏆 ${e.players[win]?.name||''}</div>
+              </div>
+              <div class="history-card-actions" onclick="event.stopPropagation()">
+                <button class="hbtn hbtn-share" onclick="openShareModal(${e.id})">📤</button>
+                <button class="hbtn hbtn-delete" onclick="doDelete(${e.id})">🗑️</button>
+              </div>
+            </div>
+            <div class="history-detail" id="h${e.id}">
+              ${e.players.map((p,pi)=>{
+                if(!e.martinFlags?.[pi]) return '';
+                const tot=tots[pi];const td=tp&&tot>0?diffLabel(tot,tp):null;
+                return `<div class="hd-player">
+                  <div class="hd-avatar" style="background:${ABGS[pi]}">${AVT[pi]}</div>
+                  <div class="hd-info">
+                    <div class="hd-name" style="color:${CHEX[pi]}">${p.name} ⭐</div>
+                    <div class="hd-holes">${e.scores.map((h,hi)=>{
+                      const par=c?c.pars[hi]:null;const d=par&&h[pi]>0?diffLabel(h[pi],par):null;
+                      return `<div class="hd-chip"><div class="hd-chip-h">T.${hi+1}</div><div class="hd-chip-s" style="color:${CHEX[pi]}">${h[pi]}</div>${d?`<div class="hd-chip-d" style="color:${d.cls==='over'?'#e74c3c':d.cls==='under'?'#2ECC71':'#F39C12'}">${d.txt}</div>`:''}</div>`;
+                    }).join('')}</div>
+                  </div>
+                  <div style="display:flex;flex-direction:column;align-items:flex-end">
+                    <div class="hd-total" style="color:${CHEX[pi]}">${tot}</div>
+                    ${td?`<div class="par-diff ${td.cls}">${td.txt}</div>`:''}
+                  </div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+        });
+        html+=`</div>`;
+      });
+    }
+    document.getElementById('history-screen').innerHTML=html;
+  }
+
+  function toggleHD(id){const el=document.getElementById(id);if(el)el.classList.toggle('open');}
+  function doDelete(id){if(confirm('Supprimer cette partie ?')){delHistory(id);renderHistory();}}
+
+  // ============ COURSES SCREEN ============
+  function renderCourses(){
+    const courses=getCourses();
+    let html=`<div class="courses-title">🗺️ MES GOLFS</div>`;
+    html+=`<button onclick="openCourseModal()" style="width:100%;padding:13px;background:rgba(243,156,18,0.15);border:2px solid var(--gold);border-radius:14px;color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;cursor:pointer;margin-bottom:14px">➕ AJOUTER UN GOLF</button>`;
+    if(!courses.length){html+=`<div class="history-empty">Aucun golf enregistré.<br><br>Ajoutez vos golfs avec le par de chaque trou !</div>`;}
+    else{
+      courses.forEach((c,idx)=>{
+        const tp=c.pars.reduce((s,p)=>s+p,0);
+        html+=`<div class="course-full-item fade-in" style="animation-delay:${idx*0.05}s">
+          <div class="course-full-header" onclick="toggleHD('c${c.id}')">
+            <div style="font-size:20px">⛳</div>
+            <div class="course-full-info">
+              <div class="course-full-name">${c.name}</div>
+              <div class="course-full-meta">${c.holes} trous · Par total : ${tp}</div>
+            </div>
+            <div style="display:flex;gap:6px" onclick="event.stopPropagation()">
+              <button class="cbtn cbtn-edit" onclick="openCourseModal(${c.id})">✏️</button>
+              <button class="cbtn cbtn-del" onclick="deleteCourse(${c.id});renderCourses()">🗑️</button>
+            </div>
+          </div>
+          <div class="course-detail" id="c${c.id}">
+            <div class="par-grid">
+              ${c.pars.map((p,i)=>`<div class="par-chip"><div class="par-chip-h">T.${i+1}</div><div class="par-chip-v">${p}</div></div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+      });
+    }
+    document.getElementById('courses-screen').innerHTML=html;
+  }
+
+  // ============ MARTIN SCREEN ============
+  function renderMartin(){
+    const history=getHistory();
+    let html=`<div class="martin-title">⭐ SUIVI PROGRESSION</div>
+      <div class="martin-subtitle">Comparaison trou par trou par golf</div>`;
+
+    // Regrouper par golf ET par joueur suivi
+    const byCoursePLayer={};
+    history.forEach(e=>{
+      if(!e.martinFlags)return;
+      e.martinFlags.forEach((v,pi)=>{
+        if(!v)return;
+        const cid=e.courseId||'none';
+        const key=`${cid}__${pi}__${e.players[pi]?.name||'?'}`;
+        if(!byCoursePLayer[key])byCoursePLayer[key]={cid,pi,name:e.players[pi]?.name||'?',visits:[]};
+        byCoursePLayer[key].visits.push(e);
+      });
+    });
+
+    if(!Object.keys(byCoursePLayer).length){
+      html+=`<div class="history-empty">Aucune donnée de suivi.<br><br>Activez ⭐ sur un joueur avant de commencer une partie, puis sauvegardez-la !</div>`;
+    } else {
+      Object.keys(byCoursePLayer).forEach(key=>{
+        const {cid,pi,name,visits}=byCoursePLayer[key];
+        const c=cid!=='none'?getCourse(+cid):null;
+        const tp=c?c.pars.reduce((s,p)=>s+p,0):null;
+        const holes=c?c.holes:(visits[0]?.totalHoles||9);
+        const color=CHEX[pi];
+
+        // Totaux par visite
+        const visitTotals=visits.map(e=>e.scores.reduce((s,h)=>s+(h[pi]||0),0));
+
+        html+=`<div class="martin-course-section">
+          <div class="mcs-header" style="display:flex;align-items:center;justify-content:space-between">
+            <div>
+              <div class="mcs-name">⛳ ${c?c.name:'Golf non spécifié'}</div>
+              <div class="mcs-par" style="color:${color}">${name} ${tp?`· Par total : ${tp}`:''}</div>
+            </div>
+            <div style="font-size:11px;color:var(--muted);font-weight:700">${visits.length} visite${visits.length>1?'s':''}</div>
+          </div>
+          <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+          <table style="width:100%;border-collapse:collapse;min-width:${80+visits.length*80}px">
+            <thead>
+              <tr>
+                <th style="padding:8px 10px;font-size:10px;color:var(--muted);font-weight:800;text-align:left;background:rgba(0,0,0,0.2);border-bottom:1px solid rgba(255,255,255,0.06);position:sticky;left:0;z-index:2">TROU</th>
+                ${c?`<th style="padding:8px 6px;font-size:10px;color:var(--gold);font-weight:800;text-align:center;background:rgba(0,0,0,0.2);border-bottom:1px solid rgba(255,255,255,0.06)">PAR</th>`:''}
+                ${visits.map((e,vi)=>`
+                  <th style="padding:6px 4px;font-size:9px;color:${color};font-weight:800;text-align:center;background:rgba(0,0,0,0.2);border-bottom:1px solid rgba(255,255,255,0.06);min-width:72px">
+                    <div>${e.date}</div>
+                    <div style="color:var(--muted);font-weight:600">${e.name.substring(0,12)}</div>
+                  </th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>
+              ${Array.from({length:holes},(_,hi)=>{
+                const par=c?c.pars[hi]:null;
+                // Meilleur score sur ce trou
+                const holeScores=visits.map(e=>e.scores[hi]?.[pi]||0).filter(s=>s>0);
+                const best=holeScores.length?Math.min(...holeScores):null;
+                return `<tr style="border-bottom:1px solid rgba(255,255,255,0.04)">
+                  <td style="padding:8px 10px;font-size:12px;font-weight:800;color:var(--muted);background:rgba(0,0,0,0.15);position:sticky;left:0;z-index:1">T.${hi+1}</td>
+                  ${par?`<td style="padding:8px 6px;font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);text-align:center;background:rgba(243,156,18,0.06)">${par}</td>`:''}
+                  ${visits.map(e=>{
+                    const s=e.scores[hi]?.[pi]||0;
+                    const d=par&&s>0?diffLabel(s,par):null;
+                    const isBest=best&&s===best&&holeScores.filter(x=>x===best).length>=1;
+                    return `<td style="padding:6px 4px;text-align:center;background:${isBest?'rgba(46,204,113,0.08)':'transparent'}">
+                      <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:${isBest?'var(--green)':color};line-height:1">${s||'—'}</div>
+                      ${d?`<div style="font-size:10px;font-weight:900;color:${d.cls==='over'?'#e74c3c':d.cls==='under'?'var(--green)':'var(--gold)'}">${d.txt}</div>`:''}
+                    </td>`;
+                  }).join('')}
+                </tr>`;
+              }).join('')}
+            </tbody>
+            <tfoot>
+              <tr style="border-top:2px solid rgba(255,255,255,0.1)">
+                <td style="padding:9px 10px;font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--muted);background:rgba(0,0,0,0.2);position:sticky;left:0">TOTAL</td>
+                ${tp?`<td style="padding:9px 6px;font-family:'Bebas Neue',sans-serif;font-size:18px;color:var(--gold);text-align:center;background:rgba(243,156,18,0.06)">${tp}</td>`:''}
+                ${visitTotals.map((tot,vi)=>{
+                  const td=tp&&tot>0?diffLabel(tot,tp):null;
+                  const bestTotal=Math.min(...visitTotals.filter(t=>t>0));
+                  const isBest=tot===bestTotal&&tot>0;
+                  return `<td style="padding:9px 4px;text-align:center;background:${isBest?'rgba(46,204,113,0.08)':'transparent'}">
+                    <div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:${isBest?'var(--green)':color}">${tot||'—'}</div>
+                    ${td?`<div style="font-size:10px;font-weight:900;color:${td.cls==='over'?'#e74c3c':td.cls==='under'?'var(--green)':'var(--gold)'}">${td.txt}</div>`:''}
+                  </td>`;
+                }).join('')}
+              </tr>
+            </tfoot>
+          </table>
+          </div>
+        </div>`;
+      });
+    }
+    document.getElementById('martin-screen').innerHTML=html;
+  }
+
+  // ============ SHARE ============
+  function openShareModal(id){
+    const e=getHistory().find(x=>x.id===id);if(!e)return;
+    const tots=e.players.map((_,pi)=>e.scores.reduce((s,h)=>s+(h[pi]||0),0));
+    const c=e.courseId?getCourse(e.courseId):null;
+    const mc=document.getElementById('modal-content');
+    // Étape 1 : sélection des joueurs
+    mc.innerHTML=`<div class="modal-title">📤 PARTAGER</div>
+      <div style="font-size:13px;color:var(--muted);font-weight:700;text-align:center;margin-bottom:14px">Choisissez les joueurs à inclure</div>
+      ${e.players.map((p,pi)=>`
+        <div onclick="toggleSharePlayer(${pi})" id="sp-row-${pi}" style="display:flex;align-items:center;gap:12px;background:rgba(0,0,0,0.25);border-radius:14px;padding:12px 14px;margin-bottom:8px;border:2px solid ${CHEX[pi]}44;cursor:pointer">
+          <div style="width:36px;height:36px;border-radius:10px;background:${ABGS[pi]};display:flex;align-items:center;justify-content:center;font-size:16px">${AVT[pi]}</div>
+          <div style="flex:1">
+            <div style="font-weight:900;font-size:15px;color:${CHEX[pi]}">${p.name}</div>
+            <div style="font-size:11px;color:var(--muted)">${tots[pi]} coups</div>
+          </div>
+          <div id="sp-check-${pi}" style="width:28px;height:28px;border-radius:8px;background:${CHEX[pi]};display:flex;align-items:center;justify-content:center;font-size:16px">✓</div>
+        </div>`).join('')}
+      <button class="btn-copy" onclick="generateShareText(${id})" style="margin-top:6px">📋 GÉNÉRER LE TEXTE</button>
+      <button class="modal-close" onclick="closeModal()">✕ Annuler</button>`;
+    window._shareSelected=[true,true,true];
+    window._shareId=id;
+    document.getElementById('modal-overlay').classList.remove('hidden');
+  }
+
+  function toggleSharePlayer(pi){
+    window._shareSelected[pi]=!window._shareSelected[pi];
+    const check=document.getElementById(`sp-check-${pi}`);
+    const row=document.getElementById(`sp-row-${pi}`);
+    const sel=window._shareSelected[pi];
+    check.style.background=sel?CHEX[pi]:'rgba(255,255,255,0.1)';
+    check.textContent=sel?'✓':'';
+    row.style.opacity=sel?'1':'0.4';
+  }
+
+  function generateShareText(id){
+    const e=getHistory().find(x=>x.id===id);if(!e)return;
+    const selected=window._shareSelected||[true,true,true];
+    const tots=e.players.map((_,pi)=>e.scores.reduce((s,h)=>s+(h[pi]||0),0));
+    const c=e.courseId?getCourse(e.courseId):null;
+    const tp=c?c.pars.slice(0,e.totalHoles).reduce((s,v)=>s+v,0):null;
+    const medals=['🥇','🥈','🥉'];
+
+    // Classement uniquement sur joueurs sélectionnés
+    const ranking=e.players
+      .map((p,pi)=>({name:p.name,total:tots[pi],pi}))
+      .filter((_,pi)=>selected[pi])
+      .sort((a,b)=>a.total-b.total);
+
+    let txt=`⛳ ${e.name}\n📅 ${e.date}${c?' · '+c.name:''} · ${e.totalHoles} trous\n`;
+    if(tp)txt+=`Par du parcours : ${tp}\n`;
+    if(ranking.length>1){
+      txt+=`\n🏆 CLASSEMENT\n`;
+      ranking.forEach((r,ri)=>{
+        const d=tp&&r.total>0?diffLabel(r.total,tp):null;
+        txt+=`${medals[ri]} ${r.name} : ${r.total} coups${d?' ('+d.txt+' du par)':''}\n`;
+      });
+    }
+    txt+=`\n📊 DÉTAIL PAR TROU\n`;
+    e.players.forEach((p,pi)=>{
+      if(!selected[pi])return;
+      const d=tp&&tots[pi]>0?diffLabel(tots[pi],tp):null;
+      txt+=`\n${p.name} (Total: ${tots[pi]}${d?' '+d.txt:''})\n`;
+      e.scores.forEach((h,hi)=>{
+        const par=c?c.pars[hi]:null;
+        const dd=par&&h[pi]>0?diffLabel(h[pi],par):null;
+        txt+=`  Trou ${hi+1}${par?' (par '+par+')':''}: ${h[pi]} coup${h[pi]>1?'s':''}${dd?' '+dd.txt:''}\n`;
+      });
+    });
+    txt+=`\n🏌️ Golf Score App`;
+
+    const mc=document.getElementById('modal-content');
+    mc.innerHTML=`<div class="modal-title">📤 PARTAGER</div>
+      <div class="share-text">${txt.replace(/</g,'&lt;')}</div>
+      <button class="btn-copy" id="copy-btn" onclick="doCopy()">📋 COPIER POUR WHATSAPP</button>
+      <button onclick="openShareModal(${id})" style="width:100%;padding:12px;background:transparent;border:2px solid rgba(255,255,255,0.1);border-radius:14px;color:var(--muted);font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;margin-top:8px">◀ Modifier la sélection</button>
+      <button class="modal-close" onclick="closeModal()">✕ Fermer</button>`;
+    window._shareTxt=txt;
+  }
+
+  function doCopy(){
+    const txt=window._shareTxt||'';
+    const btn=document.getElementById('copy-btn');
+    function ok(){btn.textContent='✅ COPIÉ !';btn.style.background='#1a9e52';setTimeout(()=>{btn.textContent='📋 COPIER POUR WHATSAPP';btn.style.background='';},3000);}
+    if(navigator.clipboard){navigator.clipboard.writeText(txt).then(ok).catch(()=>fbCopy(txt,ok));}else{fbCopy(txt,ok);}
+  }
+  function fbCopy(txt,cb){const ta=document.createElement('textarea');ta.value=txt;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');cb();}catch(e){}document.body.removeChild(ta);}
+
+  // ============ PARTAGE HISTORIQUE GOLF ============
+  function openShareGolfModal(cid){
+    const history=getHistory();
+    const c=cid!=='none'?getCourse(+cid):null;
+    const entries=history.filter(e=>(e.courseId||'none')===cid).sort((a,b)=>a.id-b.id);
+    if(!entries.length)return;
+    const tp=c?c.pars.reduce((s,p)=>s+p,0):null;
+    const golfName=c?c.name:'Golf non spécifié';
+
+    // Trouver tous les joueurs ⭐ qui apparaissent dans ces parties
+    const martinPlayers={};
+    entries.forEach(e=>{
+      e.martinFlags?.forEach((v,pi)=>{
+        if(!v)return;
+        const key=`${pi}__${e.players[pi]?.name||'?'}`;
+        if(!martinPlayers[key])martinPlayers[key]={pi,name:e.players[pi]?.name||'?'};
+      });
+    });
+
+    let txt=`⛳ HISTORIQUE — ${golfName}\n`;
+    if(tp)txt+=`Par total : ${tp}\n`;
+    txt+=`${entries.length} partie${entries.length>1?'s':''} · ${c?c.holes:entries[0]?.totalHoles||9} trous\n`;
+
+    // Tableau de progression par joueur suivi
+    Object.values(martinPlayers).forEach(({pi,name})=>{
+      txt+=`\n⭐ ${name}\n`;
+      txt+=`${'─'.repeat(30)}\n`;
+      entries.forEach(e=>{
+        const tot=e.scores.reduce((s,h)=>s+(h[pi]||0),0);
+        const d=tp&&tot>0?diffLabel(tot,tp):null;
+        txt+=`📅 ${e.date} · ${e.name}\n`;
+        txt+=`   Total : ${tot} coups${d?' ('+d.txt+' du par)':''}\n`;
+        e.scores.forEach((h,hi)=>{
+          const par=c?c.pars[hi]:null;
+          const dd=par&&h[pi]>0?diffLabel(h[pi],par):null;
+          txt+=`   T.${hi+1}${par?' (par '+par+')':''}: ${h[pi]}${dd?' '+dd.txt:''}\n`;
+        });
+      });
+    });
+    txt+=`\n🏌️ Golf Score App`;
+
+    const mc=document.getElementById('modal-content');
+    mc.innerHTML=`<div class="modal-title">📤 ${golfName}</div>
+      <div style="font-size:12px;color:var(--muted);font-weight:700;text-align:center;margin-bottom:10px">Historique complet · joueurs ⭐ uniquement</div>
+      <div class="share-text">${txt.replace(/</g,'&lt;')}</div>
+      <button class="btn-copy" id="copy-btn" onclick="doCopy()">📋 COPIER POUR WHATSAPP</button>
+      <button class="modal-close" onclick="closeModal()">✕ Fermer</button>`;
+    window._shareTxt=txt;
+    document.getElementById('modal-overlay').classList.remove('hidden');
+  }
+
+  // ============ COMPARE ============
+  function openCompareModal(){
+    const history=getHistory();
+    const mc=document.getElementById('modal-content');
+    const opts=history.map(e=>`<option value="${e.id}">${e.name} (${e.date})</option>`).join('');
+    mc.innerHTML=`<div class="modal-title">⚖️ COMPARER</div>
+      <div class="label">PARTIE 1</div><select class="inp" id="csel0" style="margin-bottom:12px">${opts}</select>
+      <div class="label">PARTIE 2</div><select class="inp" id="csel1" style="margin-bottom:12px">${opts}</select>
+      <button class="btn-blue" onclick="doCompare()" style="margin-bottom:12px">⚖️ COMPARER</button>
+      <div id="cmp-result"></div>
+      <button class="modal-close" onclick="closeModal()">✕ Fermer</button>`;
+    if(history.length>=2)document.getElementById('csel1').value=history[1].id;
+    document.getElementById('modal-overlay').classList.remove('hidden');
+  }
+
+  function doCompare(){
+    const id1=+document.getElementById('csel0').value,id2=+document.getElementById('csel1').value;
+    if(id1===id2){document.getElementById('cmp-result').innerHTML='<p style="color:#e74c3c;text-align:center;padding:10px;font-weight:800">⚠️ Choisissez 2 parties différentes !</p>';return;}
+    const history=getHistory();
+    const e1=history.find(x=>x.id===id1),e2=history.find(x=>x.id===id2);
+    const t1=e1.players.map((_,pi)=>e1.scores.reduce((s,h)=>s+(h[pi]||0),0));
+    const t2=e2.players.map((_,pi)=>e2.scores.reduce((s,h)=>s+(h[pi]||0),0));
+    const maxH=Math.max(e1.totalHoles,e2.totalHoles);
+    let html=`<div style="display:flex;gap:8px;margin-bottom:12px;font-size:11px;font-weight:800">
+      <div style="flex:1;padding:8px;background:rgba(255,107,107,0.1);border-radius:10px;color:var(--p1);text-align:center">${e1.name}<br><span style="color:var(--muted)">${e1.date}</span></div>
+      <div style="flex:1;padding:8px;background:rgba(78,205,196,0.1);border-radius:10px;color:var(--p2);text-align:center">${e2.name}<br><span style="color:var(--muted)">${e2.date}</span></div>
+    </div>`;
+    e1.players.forEach((p,pi)=>{
+      html+=`<div style="background:rgba(0,0,0,0.3);border-radius:14px;margin-bottom:10px;overflow:hidden">
+        <div style="padding:9px 12px;font-family:'Bebas Neue',sans-serif;font-size:15px;color:${CHEX[pi]};border-bottom:1px solid rgba(255,255,255,0.05)">${AVT[pi]} ${p.name} vs ${e2.players[pi]?.name||'?'}</div>
+        <table style="width:100%;border-collapse:collapse">
+          <thead><tr><th style="font-size:10px;color:var(--muted);padding:6px;text-align:center">T.</th><th style="font-size:10px;color:${CHEX[pi]};padding:6px;text-align:center">${e1.name.substring(0,10)}</th><th style="font-size:10px;padding:6px"></th><th style="font-size:10px;color:${CHEX[pi]};padding:6px;text-align:center">${e2.name.substring(0,10)}</th></tr></thead>
+          <tbody>${Array.from({length:maxH},(_,hi)=>{
+            const s1=e1.scores[hi]?.[pi]??'—',s2=e2.scores[hi]?.[pi]??'—';
+            const b1=s1!=='—'&&s2!=='—'&&s1<=s2,b2=s1!=='—'&&s2!=='—'&&s2<s1;
+            return `<tr><td style="font-size:12px;color:var(--muted);padding:5px;text-align:center">${hi+1}</td><td style="font-size:14px;font-weight:${b1?900:700};color:${b1?'var(--green)':'var(--text)'};padding:5px;text-align:center">${s1}</td><td style="font-size:11px;color:var(--muted);text-align:center">vs</td><td style="font-size:14px;font-weight:${b2?900:700};color:${b2?'var(--green)':'var(--text)'};padding:5px;text-align:center">${s2}</td></tr>`;
+          }).join('')}</tbody>
+          <tfoot><tr>
+            <td style="font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--muted);padding:7px;border-top:1px solid rgba(255,255,255,0.1);text-align:center">TOT.</td>
+            <td style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:${t1[pi]<=t2[pi]?'var(--green)':CHEX[pi]};padding:7px;border-top:1px solid rgba(255,255,255,0.1);text-align:center">${t1[pi]}</td>
+            <td style="border-top:1px solid rgba(255,255,255,0.1)"></td>
+            <td style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:${t2[pi]<t1[pi]?'var(--green)':CHEX[pi]};padding:7px;border-top:1px solid rgba(255,255,255,0.1);text-align:center">${t2[pi]}</td>
+          </tr></tfoot>
+        </table>
+      </div>`;
+    });
+    document.getElementById('cmp-result').innerHTML=html;
+  }
+
+  function closeModal(){document.getElementById('modal-overlay').classList.add('hidden');}
+  function closeModalOvl(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+
+  // ANTI-ZOOM iOS Safari
+  let lastTouchEnd=0;
+  document.addEventListener('touchend',function(e){
+    const now=Date.now();
+    if(now-lastTouchEnd<=300){e.preventDefault();}
+    lastTouchEnd=now;
+  },false);
+  document.addEventListener('touchstart',function(e){
+    if(e.touches.length>1){e.preventDefault();}
+  },{passive:false});
+  document.addEventListener('gesturestart',function(e){
+    e.preventDefault();
+  },{passive:false});
+
+  // ============ ANTI-ZOOM iOS ============
+  document.addEventListener('touchmove',function(e){
+    if(e.touches.length>1)e.preventDefault();
+  },{passive:false});
+  let lastTap=0;
+  document.addEventListener('touchend',function(e){
+    const now=Date.now();
+    if(now-lastTap<300)e.preventDefault();
+    lastTap=now;
+  },{passive:false});
+</script>
+</body>
+</html>
